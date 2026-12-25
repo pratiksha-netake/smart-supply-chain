@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reorder Alerts &amp; Purchase Orders | SmartSupply AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="recommendations">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-icon"><i class="fa-solid fa-cubes"></i></div>SmartSupply AI</div>
+      <div class="nav-title">Enterprise Modules</div>
+      <nav id="navLinks"></nav>
+      <div class="sidebar-footer"><div class="small text-light fw-semibold">Module 5: Procurement</div><div class="small text-secondary mt-1">1-Click PO &amp; GRN Loop</div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light btn-sm mobile-menu-btn" data-menu><i class="fa-solid fa-bars"></i></button>
+          <div><div class="page-title">Smart Reorder Alerts &amp; Purchase Orders (GRN)</div><div class="breadcrumb-sub">SmartSupply AI / Procurement / Automated Replenishment</div></div>
+        </div>
+        <div class="top-actions">
+          <button class="notif-btn" onclick="location.href='recommendations.html'"><i class="fa-solid fa-bell"></i><span id="topAlertCount" class="notif-badge" style="display:none">0</span></button>
+          <a class="user-chip" href="profile.html"><div class="avatar" data-user-avatar>AU</div><span data-user-name>User</span><span class="role-pill" data-user-role>ROLE</span></a>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tabAlerts"><i class="fa-solid fa-triangle-exclamation me-1"></i> AI Reorder Recommendations</button>
+          <button class="tab-btn" data-tab="tabPos"><i class="fa-solid fa-file-invoice me-1"></i> Purchase Orders &amp; Goods Receipt (GRN)</button>
+        </div>
+
+        <div id="tabAlerts" class="tab-pane-custom">
+          <div class="card-panel">
+            <div class="card-head">
+              <div><h3 class="section-title">Automated Low-Stock &amp; Reorder Queue</h3><div class="small text-muted">Convert AI recommendations directly into supplier Purchase Orders</div></div>
+              <div class="d-flex gap-2">
+                <select id="alertStatusFilter" class="form-select form-select-sm" style="width:160px">
+                  <option value="ALL">All Alerts</option>
+                  <option value="PENDING" selected>Pending Only</option>
+                  <option value="ORDERED">Ordered</option>
+                  <option value="RESOLVED">Resolved</option>
+                </select>
+                <a href="demand-prediction.html" class="btn btn-sm btn-outline-primary"><i class="fa-solid fa-brain me-1"></i> Refresh Forecasts</a>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Priority</th><th>SKU / Product</th><th>Stock / ROP</th><th>Rec. Qty</th><th>Supplier</th><th>AI Rationale</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="alertsTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="tabPos" class="tab-pane-custom d-none">
+          <div class="card-panel">
+            <div class="card-head">
+              <div><h3 class="section-title">Purchase Orders &amp; Goods Receipt (GRN)</h3><div class="small text-muted">Receiving a PO automatically increments warehouse stock, logs ledger, resolves alert &amp; updates supplier SLA</div></div>
+              <button class="btn btn-primary btn-sm" data-roles="ADMIN,MANAGER" onclick="UI.openModal('poModal')"><i class="fa-solid fa-plus me-1"></i> Create Manual PO</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>PO Number</th><th>Supplier</th><th>Destination Hub</th><th>Items</th><th>Total Cost</th><th>Expected Delivery</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="poTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create Manual PO Modal -->
+  <div id="poModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="card-head"><h3 class="section-title">Issue Purchase Order</h3><button class="btn btn-sm btn-light" data-close><i class="fa-solid fa-xmark"></i></button></div>
+      <form id="poForm" class="card-body-pad">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label small fw-semibold">Product *</label><select id="po_product" class="form-select" required></select></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Supplier *</label><select id="po_supplier" class="form-select" required></select></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Receiving Warehouse *</label><select id="po_warehouse" class="form-select" required></select></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Order Quantity *</label><input id="po_qty" type="number" min="1" value="80" class="form-control" required></div>
+          <div class="col-12"><label class="form-label small fw-semibold">Notes</label><input id="po_notes" class="form-control" placeholder="Standard restock PO"></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-light" data-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Create Purchase Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/recommendations.js"></script>
+</body>
+</html>

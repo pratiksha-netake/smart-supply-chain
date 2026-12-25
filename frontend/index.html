@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | SmartSupply AI Enterprise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="login">
+  <div class="login-shell">
+    <section class="login-hero">
+      <div>
+        <div class="d-flex align-items-center gap-3">
+          <div class="brand-icon"><i class="fa-solid fa-cubes"></i></div>
+          <span class="fs-5 fw-bold">SmartSupply AI</span>
+          <span class="badge bg-info text-dark">Enterprise v2.0</span>
+        </div>
+        <h1>AI-Powered Smart Supply Chain &amp; Inventory Control.</h1>
+        <p>Unifying Java Spring Boot microservices, MySQL relational persistence, and Python Scikit-learn &amp; XGBoost demand forecasting in one role-based command center.</p>
+        <div class="hero-features">
+          <div class="hero-feature"><i class="fa-solid fa-circle-check"></i> Multi-Warehouse real-time inventory &amp; atomic stock transfers</div>
+          <div class="hero-feature"><i class="fa-solid fa-circle-check"></i> Multi-Model ML Tournament (Linear, RF, GBR, XGBoost) + Cold-Start Fallback</div>
+          <div class="hero-feature"><i class="fa-solid fa-circle-check"></i> Dynamic Reorder Point (ROP) alerts &amp; 1-click Purchase Orders (GRN)</div>
+          <div class="hero-feature"><i class="fa-solid fa-circle-check"></i> ABC-XYZ Segmentation, Isolation Forest Anomaly Detection &amp; Audit Trail</div>
+        </div>
+      </div>
+      <div class="small text-white-50">Computer Engineering Final Year Project • Spring Boot 3 + MySQL 8 + Python FastAPI ML</div>
+    </section>
+
+    <section class="login-form-pane">
+      <div class="login-box">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="brand-icon" style="width:32px;height:32px;font-size:14px"><i class="fa-solid fa-cubes"></i></div>
+          <span class="fw-bold fs-5">SmartSupply AI</span>
+        </div>
+        <h2 class="fw-bold mb-1">Welcome back</h2>
+        <p class="text-muted mb-4">Sign in with your role-based enterprise credentials.</p>
+
+        <div id="loginError" class="alert alert-danger py-2 small d-none"></div>
+
+        <form id="loginForm">
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Email Address</label>
+            <input id="email" type="email" class="form-control" placeholder="admin@smartsupply.ai" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold small">Password</label>
+            <input id="password" type="password" class="form-control" placeholder="Enter password" required>
+          </div>
+          <button id="loginBtn" type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            Sign In <i class="fa-solid fa-arrow-right ms-1"></i>
+          </button>
+        </form>
+
+        <div class="demo-accounts">
+          <div class="small fw-bold text-uppercase text-muted mb-2">Quick-Fill Role Accounts (BCrypt Verified)</div>
+          <div class="d-flex flex-column gap-2">
+            <button type="button" class="btn btn-sm btn-outline-primary text-start d-flex justify-content-between align-items-center" onclick="fillDemo('admin@smartsupply.ai','admin123')">
+              <span><i class="fa-solid fa-user-shield me-2"></i><b>Admin</b> — Full Control &amp; User RBAC</span>
+              <span class="badge bg-primary">ADMIN</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-success text-start d-flex justify-content-between align-items-center" onclick="fillDemo('manager@smartsupply.ai','manager123')">
+              <span><i class="fa-solid fa-chart-line me-2"></i><b>Manager</b> — Forecasts, Reorders &amp; POs</span>
+              <span class="badge bg-success">MANAGER</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary text-start d-flex justify-content-between align-items-center" onclick="fillDemo('staff@smartsupply.ai','staff123')">
+              <span><i class="fa-solid fa-dolly me-2"></i><b>Staff</b> — Daily Sales &amp; Stock Receiving</span>
+              <span class="badge bg-secondary">STAFF</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script>
+    if (Auth.getToken() && Auth.getUser()) {
+      window.location.href = 'dashboard.html';
+    }
+    function fillDemo(e, p) {
+      document.getElementById('email').value = e;
+      document.getElementById('password').value = p;
+    }
+    document.getElementById('loginForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      errEl.classList.add('d-none');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Authenticating...';
+      try {
+        const res = await API.post('/auth/login', {
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value
+        });
+        Auth.setSession(res.token, res.user);
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        errEl.textContent = err.message || 'Login failed';
+        errEl.classList.remove('d-none');
+        btn.disabled = false;
+        btn.innerHTML = 'Sign In <i class="fa-solid fa-arrow-right ms-1"></i>';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products Catalog | SmartSupply AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="products">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-icon"><i class="fa-solid fa-cubes"></i></div>SmartSupply AI</div>
+      <div class="nav-title">Enterprise Modules</div>
+      <nav id="navLinks"></nav>
+      <div class="sidebar-footer"><div class="small text-light fw-semibold">Module 2: Master Catalog</div><div class="small text-secondary mt-1">SKU &amp; Supplier Governance</div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light btn-sm mobile-menu-btn" data-menu><i class="fa-solid fa-bars"></i></button>
+          <div><div class="page-title">Products Catalog</div><div class="breadcrumb-sub">SmartSupply AI / Master Data / Products</div></div>
+        </div>
+        <div class="top-actions">
+          <button class="notif-btn" onclick="location.href='recommendations.html'"><i class="fa-solid fa-bell"></i><span id="topAlertCount" class="notif-badge" style="display:none">0</span></button>
+          <a class="user-chip" href="profile.html"><div class="avatar" data-user-avatar>AU</div><span data-user-name>User</span><span class="role-pill" data-user-role>ROLE</span></a>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="card-panel">
+          <div class="card-head">
+            <div><h3 class="section-title">SKU Catalog &amp; Replenishment Parameters</h3><div class="small text-muted">Centralized unit costs, selling prices, ABC-XYZ tiers, and multi-warehouse balances</div></div>
+            <button id="btnAddProduct" class="btn btn-primary btn-sm" data-roles="ADMIN,MANAGER"><i class="fa-solid fa-plus me-1"></i> Add Product</button>
+          </div>
+          <div class="card-body-pad">
+            <div class="toolbar">
+              <input id="productSearch" class="form-control flex-grow-1" placeholder="Search by SKU, product name, category, or supplier...">
+              <select id="categoryFilter" class="form-select" style="max-width:200px"><option value="">All Categories</option></select>
+              <button class="btn btn-outline-secondary" onclick="loadProducts()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>SKU &amp; Product</th><th>Category</th><th>Cost / Price</th><th>Total Stock</th><th>ROP / Safety</th><th>ABC-XYZ</th><th>Supplier</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="productTable"><tr><td colspan="9" class="text-center text-muted py-4">Loading catalog...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="productModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="card-head">
+        <h3 id="productModalTitle" class="section-title">Add Product</h3>
+        <button class="btn btn-sm btn-light" data-close><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="productForm" class="card-body-pad">
+        <input type="hidden" id="p_edit_id">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label small fw-semibold">SKU Code *</label><input id="p_sku" class="form-control" placeholder="SKU-1020" required></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Product Name *</label><input id="p_name" class="form-control" required></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Category *</label><input id="p_category" class="form-control" placeholder="Electronics" required></div>
+          <div class="col-md-6"><label class="form-label small fw-semibold">Primary Supplier *</label><select id="p_supplier" class="form-select" required></select></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Unit Cost (₹) *</label><input id="p_cost" type="number" step="0.01" min="0" class="form-control" required></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Selling Price (₹) *</label><input id="p_price" type="number" step="0.01" min="0" class="form-control" required></div>
+          <div class="col-md-4" id="initQtyWrap"><label class="form-label small fw-semibold">Initial Stock</label><input id="p_init_qty" type="number" min="0" value="50" class="form-control"></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Reorder Level *</label><input id="p_rop" type="number" min="1" value="30" class="form-control" required></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Safety Stock *</label><input id="p_safety" type="number" min="0" value="15" class="form-control" required></div>
+          <div class="col-md-4"><label class="form-label small fw-semibold">Review Period (Days)</label><input id="p_review" type="number" min="1" value="7" class="form-control" required></div>
+          <div class="col-12"><label class="form-label small fw-semibold">Description</label><textarea id="p_desc" class="form-control" rows="2"></textarea></div>
+        </div>
+        <div class="d-flex justify-content-end gap-2 mt-4">
+          <button type="button" class="btn btn-light" data-close>Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/products.js"></script>
+</body>
+</html>

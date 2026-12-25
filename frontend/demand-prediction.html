@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Demand Forecasting | SmartSupply AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body data-page="prediction">
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-icon"><i class="fa-solid fa-cubes"></i></div>SmartSupply AI</div>
+      <div class="nav-title">Enterprise Modules</div>
+      <nav id="navLinks"></nav>
+      <div class="sidebar-footer"><div class="small text-light fw-semibold">Module 4: Python AI/ML</div><div class="small text-secondary mt-1">Scikit-learn + XGBoost</div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-light btn-sm mobile-menu-btn" data-menu><i class="fa-solid fa-bars"></i></button>
+          <div><div class="page-title">AI Demand Forecasting &amp; ML Intelligence</div><div class="breadcrumb-sub">SmartSupply AI / Python ML Microservice / Forecasting, ABC-XYZ &amp; Anomalies</div></div>
+        </div>
+        <div class="top-actions">
+          <button class="notif-btn" onclick="location.href='recommendations.html'"><i class="fa-solid fa-bell"></i><span id="topAlertCount" class="notif-badge" style="display:none">0</span></button>
+          <a class="user-chip" href="profile.html"><div class="avatar" data-user-avatar>AU</div><span data-user-name>User</span><span class="role-pill" data-user-role>ROLE</span></a>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tabForecast"><i class="fa-solid fa-brain me-1"></i> Demand Forecast &amp; Model Tournament</button>
+          <button class="tab-btn" data-tab="tabAbc"><i class="fa-solid fa-table-cells me-1"></i> ABC-XYZ Segmentation</button>
+          <button class="tab-btn" data-tab="tabAnomalies"><i class="fa-solid fa-radar me-1"></i> Anomaly Detection (Isolation Forest)</button>
+        </div>
+
+        <!-- TAB 1: FORECAST -->
+        <div id="tabForecast" class="tab-pane-custom">
+          <div class="grid-2 mb-4">
+            <div class="card-panel">
+              <div class="card-head">
+                <div><h3 class="section-title">Run Live ML Demand Forecast</h3><div class="small text-muted">Trains Linear, Random Forest, Gradient Boosting &amp; XGBoost via FastAPI</div></div>
+              </div>
+              <div class="card-body-pad">
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Select Product SKU</label>
+                  <select id="fcProduct" class="form-select"></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Forecast Planning Horizon</label>
+                  <select id="fcHorizon" class="form-select">
+                    <option value="14">Next 14 Days (2 Weeks)</option>
+                    <option value="30" selected>Next 30 Days (1 Month)</option>
+                    <option value="60">Next 60 Days (2 Months)</option>
+                    <option value="90">Next 90 Days (Quarter)</option>
+                  </select>
+                </div>
+                <div class="d-flex gap-2">
+                  <button id="btnRunForecast" class="btn btn-primary flex-grow-1 fw-semibold">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Run Live ML Forecast
+                  </button>
+                  <button id="btnBatchForecast" class="btn btn-outline-primary fw-semibold" data-roles="ADMIN,MANAGER" title="Batch forecast every active SKU">
+                    <i class="fa-solid fa-layer-group me-1"></i> Forecast All SKUs
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-panel">
+              <div class="card-head">
+                <h3 class="section-title">Champion Model &amp; Reorder Output</h3>
+                <span id="fcModelBadge" class="pill pill-info">Ready</span>
+              </div>
+              <div class="card-body-pad">
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <div class="small text-muted">Predicted Total Demand</div>
+                    <div id="fcTotal" class="fs-3 fw-bold text-primary">—</div>
+                    <div id="fcRange" class="small text-muted">95% CI: —</div>
+                  </div>
+                  <div class="col-6">
+                    <div class="small text-muted">Predicted Daily Velocity</div>
+                    <div id="fcDaily" class="fs-3 fw-bold">—</div>
+                    <div id="fcMetrics" class="small text-muted">RMSE: — | MAPE: —</div>
+                  </div>
+                </div>
+                <div class="row g-2 border-top pt-3">
+                  <div class="col-4"><div class="small text-muted">Current Stock</div><div id="fcStock" class="fw-bold fs-5">—</div></div>
+                  <div class="col-4"><div class="small text-muted">Dynamic ROP</div><div id="fcRop" class="fw-bold fs-5 text-warning">—</div></div>
+                  <div class="col-4"><div class="small text-muted">Rec. Reorder Qty</div><div id="fcRecQty" class="fw-bold fs-5 text-danger">—</div></div>
+                </div>
+                <div id="fcReasonBox" class="alert alert-light border small mt-3 mb-0">Select a product and click <b>Run Live ML Forecast</b>.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-panel mb-4">
+            <div class="card-head">
+              <div><h3 class="section-title">Interactive Historical vs Predicted Demand (Chart.js)</h3><div class="small text-muted">Actual daily sales, 7-day rolling mean, AI forecast &amp; 95% confidence bounds</div></div>
+            </div>
+            <div class="card-body-pad"><div class="chart-box" style="height:320px"><canvas id="predictionChart"></canvas></div></div>
+          </div>
+
+          <div class="grid-2 mb-4">
+            <div class="card-panel">
+              <div class="card-head">
+                <div><h3 class="section-title">Multi-Model Tournament Benchmark</h3><div class="small text-muted">Chronological holdout validation (lowest RMSE wins)</div></div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Algorithm</th><th>MAE</th><th>RMSE</th><th>MAPE %</th><th>R²</th><th>Status</th></tr></thead>
+                  <tbody id="modelComparisonTable"><tr><td colspan="6" class="text-center text-muted py-4">Run forecast to compare models</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card-panel">
+              <div class="card-head">
+                <div><h3 class="section-title">Explainable AI — Top Feature Drivers</h3><div class="small text-muted">Relative importance of lag, rolling &amp; seasonal features</div></div>
+              </div>
+              <div class="card-body-pad"><div class="chart-box" style="height:240px"><canvas id="featureChart"></canvas></div></div>
+            </div>
+          </div>
+
+          <div class="card-panel" id="matplotlibPanel" style="display:none">
+            <div class="card-head">
+              <div><h3 class="section-title">Python Matplotlib High-DPI Analytical Plot</h3><div class="small text-muted">Server-rendered publication figure from ml-service-python (SRS Sec 3.2.6)</div></div>
+              <a id="downloadPlotLink" class="btn btn-sm btn-outline-primary" download="forecast-plot.png"><i class="fa-solid fa-download me-1"></i> Download PNG</a>
+            </div>
+            <div class="card-body-pad text-center">
+              <img id="matplotlibImg" class="img-fluid rounded border" alt="Matplotlib Forecast Plot">
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ABC-XYZ -->
+        <div id="tabAbc" class="tab-pane-custom d-none">
+          <div class="card-panel">
+            <div class="card-head">
+              <div><h3 class="section-title">ABC-XYZ Multi-Criteria Inventory Classification</h3><div class="small text-muted">Revenue contribution (A/B/C) × Demand volatility CV (X/Y/Z) computed by Python ML Engine</div></div>
+              <button id="btnRunAbc" class="btn btn-primary btn-sm" data-roles="ADMIN,MANAGER"><i class="fa-solid fa-play me-1"></i> Recompute ABC-XYZ</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>SKU / Product</th><th>Category</th><th>Revenue</th><th>Share %</th><th>Demand CV</th><th>Segment</th><th>Recommended Replenishment Policy</th></tr></thead>
+                <tbody id="abcTable"><tr><td colspan="7" class="text-center text-muted py-4">Click "Recompute ABC-XYZ" to classify catalog</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: ANOMALIES -->
+        <div id="tabAnomalies" class="tab-pane-custom d-none">
+          <div class="card-panel">
+            <div class="card-head">
+              <div><h3 class="section-title">Unsupervised Demand Anomaly Detection</h3><div class="small text-muted">Scikit-learn Isolation Forest + Modified Z-Score flagging sudden spikes &amp; drops</div></div>
+              <button id="btnRunAnomalies" class="btn btn-primary btn-sm"><i class="fa-solid fa-magnifying-glass-chart me-1"></i> Scan Sales History</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Date</th><th>SKU / Product</th><th>Actual Qty</th><th>Expected Baseline</th><th>Z-Score</th><th>Type</th><th>Severity</th></tr></thead>
+                <tbody id="anomalyTable"><tr><td colspan="7" class="text-center text-muted py-4">Click "Scan Sales History" to run Isolation Forest</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/prediction.js"></script>
+</body>
+</html>

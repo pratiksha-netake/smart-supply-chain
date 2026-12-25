@@ -1,0 +1,36 @@
+# Secrets & Environment Files (NEVER commit!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Java / Maven / Local H2 Database
+backend-spring/target/
+backend-spring/data/
+backend-spring/.mvn/apache-maven-*/
+**/data/
+*.mv.db
+*.trace.db
+*.jar
+*.war
+*.log
+
+# Python Virtual Environments & Caches
+.venv/
+venv/
+**/.venv/
+ml-service-python/.venv/
+ml-service-python/__pycache__/
+ml-service-python/**/__pycache__/
+ml-service-python/.pytest_cache/
+__pycache__/
+*.pyc
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+effective-pom.xml
