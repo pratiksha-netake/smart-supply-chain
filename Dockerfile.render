@@ -10,6 +10,6 @@ WORKDIR /app
 COPY --from=builder /build/target/smart-supply-chain-backend-2.0.0.jar app.jar
 COPY frontend ./frontend
 ENV FRONTEND_PATH=/app/frontend \
-    JAVA_TOOL_OPTIONS="-Xmx384m"
+    JAVA_TOOL_OPTIONS="-Xmx256m -Xms128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "java -jar app.jar --server.port=${PORT:-8080}"]
